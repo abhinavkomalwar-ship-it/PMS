@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Patients — HealthMonitor Pro</title>
+  <meta name="description" content="Manage all patients — add, edit, delete, search, and view patient details." />
+  <link rel="stylesheet" href="styles/main.css" />
+  <link rel="stylesheet" href="styles/forms.css" />
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">🏥</div>
+      <div><h2>HealthMonitor</h2><span>Pro Dashboard</span></div>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="dashboard.html">      <span class="nav-icon">📊</span> Dashboard</a>
+      <a href="patients.html" class="active"><span class="nav-icon">👥</span> Patients</a>
+      <a href="prescriptions.html">  <span class="nav-icon">💊</span> Prescriptions</a>
+      <a href="billing.html">        <span class="nav-icon">💰</span> Billing</a>
+    </nav>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-footer">
+      <button id="logout-btn" class="logout-btn">🚪 Sign Out</button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="sidebar-toggle" aria-label="Toggle sidebar">☰</button>
+        <div>
+          <div class="page-title">👥 Patients</div>
+          <div class="page-subtitle">
+            <span id="patient-count-badge">0</span> patients registered
+          </div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button id="dark-toggle" class="dark-toggle-btn">
+          <span id="dark-icon">🌙</span> Theme
+        </button>
+        <button id="add-patient-btn" class="btn-primary">➕ Add Patient</button>
+      </div>
+    </header>
+
+    <main class="page-body">
+
+      <!-- Search & Filter -->
+      <div class="filter-bar no-print">
+        <input
+          type="text" id="search-input"
+          class="search-input" placeholder="🔍 Search by name or contact…"
+        />
+        <select id="filter-gender" class="filter-select">
+          <option value="">All Genders</option>
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+      <!-- Patients Table -->
+      <div class="card">
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Patient</th>
+                <th>Age</th>
+                <th>Gender</th>
+                <th>Contact</th>
+                <th>Medical History</th>
+                <th>Registered</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="patient-tbody">
+              <tr><td colspan="7" class="empty-state">Loading patients…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- Add / Edit Patient Modal -->
+<div class="modal-overlay" id="patient-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modal-title">Add Patient</h2>
+      <button class="modal-close" data-close-modal="patient-modal" aria-label="Close">✕</button>
+    </div>
+    <form id="patient-form" novalidate enctype="multipart/form-data">
+      <div class="form-grid">
+        <div class="field span-2">
+          <label for="p-name">Full Name *</label>
+          <input type="text" id="p-name" name="name" required placeholder="e.g. Rahul Sharma" />
+        </div>
+        <div class="field">
+          <label for="p-age">Age</label>
+          <input type="number" id="p-age" name="age" min="0" max="150" placeholder="e.g. 35" />
+        </div>
+        <div class="field">
+          <label for="p-gender">Gender</label>
+          <select id="p-gender" name="gender">
+            <option value="">— Select —</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="field span-2">
+          <label for="p-contact">Contact Number</label>
+          <input type="tel" id="p-contact" name="contact" placeholder="e.g. +91 98765 43210" />
+        </div>
+        <div class="field span-2">
+          <label for="p-history">Medical History</label>
+          <textarea id="p-history" name="medical_history" placeholder="Diabetes, Hypertension…"></textarea>
+        </div>
+        <div class="field span-2">
+          <label for="p-photo">Patient Photo</label>
+          <div class="photo-upload-area">
+            <img id="photo-preview" src="" alt="Photo Preview" />
+            <input type="file" id="p-photo" name="photo" accept="image/*" />
+            <small style="color:var(--text-muted)">JPG, PNG, WebP — max 5MB</small>
+          </div>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" data-close-modal="patient-modal">Cancel</button>
+        <button type="submit" id="patient-submit-btn" class="btn-primary">💾 Save Patient</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal-overlay" id="delete-modal">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <h2 class="modal-title">⚠️ Confirm Delete</h2>
+      <button class="modal-close" data-close-modal="delete-modal">✕</button>
+    </div>
+    <p style="color:var(--text-secondary);margin-bottom:24px;font-size:0.9rem;">
+      Are you sure you want to delete patient
+      <strong id="delete-patient-name" style="color:var(--danger)"></strong>?
+      This will also remove all prescriptions and bills.
+    </p>
+    <div class="form-actions">
+      <button class="btn-secondary" data-close-modal="delete-modal">Cancel</button>
+      <button id="confirm-delete-btn" class="btn-danger">🗑️ Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Emergency Overlay -->
+<div class="emergency-overlay" id="emergency-overlay">
+  <div class="emergency-card">
+    <div class="emergency-icon">🚨</div>
+    <h2 class="emergency-title">EMERGENCY ALERT</h2>
+    <div class="emergency-info">
+      <strong>Patient:</strong> <span id="emergency-patient-name">—</span><br/>
+      <strong>Contact:</strong> <span id="emergency-patient-contact">—</span><br/>
+      <strong>Time:</strong> <span id="emergency-time">—</span>
+    </div>
+    <button id="emergency-dismiss" class="btn-danger" style="width:100%">✅ Dismiss Alert</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast-container"></div>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/supabase-client.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/emergency.js"></script>
+<script src="js/patients.js"></script>
+</body>
+</html>
